@@ -1,0 +1,24 @@
+<nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+  <div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+    <a href="/" class="font-bold text-lg tracking-tight">MyBlog</a>
+
+    <div class="flex items-center gap-4 text-sm">
+      <a href="/posts" class="text-gray-600 hover:text-gray-900">Posts</a>
+
+      <% if (user) { %>
+        <a href="/posts/create" class="text-gray-600 hover:text-gray-900">Write</a>
+        <% if (user.role === 'admin') { %>
+          <a href="/admin" class="text-gray-600 hover:text-gray-900">Admin</a>
+        <% } %>
+        <form method="POST" action="/auth/logout" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="text-gray-600 hover:text-gray-900">Sign out</button>
+        </form>
+        <span class="text-gray-400"><%= user.username %></span>
+      <% } else { %>
+        <a href="/auth/login"    class="text-gray-600 hover:text-gray-900">Sign in</a>
+        <a href="/auth/register" class="bg-gray-900 text-white px-3 py-1.5 rounded-md hover:bg-gray-700">Register</a>
+      <% } %>
+    </div>
+  </div>
+</nav>

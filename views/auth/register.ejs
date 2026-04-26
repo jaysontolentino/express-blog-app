@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create account · MyBlog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #1a1611;
+      --ink-muted: #6b6459;
+      --ink-faint: #b0a898;
+      --paper:     #faf8f5;
+      --paper-2:   #f3f0ea;
+      --paper-3:   #e8e3d9;
+      --accent:    #c17f3a;
+      --accent-dk: #9c6228;
+      --danger:    #b83232;
+      --success:   #2d7a4f;
+      --serif:     'Lora', Georgia, serif;
+      --sans:      'DM Sans', system-ui, sans-serif;
+      --radius:    10px;
+      --radius-lg: 18px;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── Left panel ─────────────────────────────── */
+    .panel-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 3rem;
+      background: #2a2017;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      top: 40px; left: 50%;
+      transform: translateX(-50%);
+      width: 480px; height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #c17f3a14 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      z-index: 1;
+    }
+
+    .brand-mark {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 16px;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #e8e0d4;
+    }
+
+    /* Feature list */
+    .features {
+      z-index: 1;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .feature-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: #3a2e1e;
+      border: 1px solid #4a3c26;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .feature-text h3 {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #e8e0d4;
+      margin-bottom: 0.2rem;
+    }
+
+    .feature-text p {
+      font-size: 0.8rem;
+      color: #8a7d6c;
+      line-height: 1.5;
+    }
+
+    .panel-left-footer {
+      z-index: 1;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .stat-item {}
+
+    .stat-num {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #6a5e4e;
+    }
+
+    /* ── Right panel ────────────────────────────── */
+    .panel-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2.5rem 3.5rem;
+      background: var(--paper);
+      overflow-y: auto;
+    }
+
+    .form-header {
+      margin-bottom: 2rem;
+    }
+
+    .form-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+
+    .form-title {
+      font-family: var(--serif);
+      font-size: 1.85rem;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    /* ── Alerts ─────────────────────────────────── */
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .alert-error {
+      background: #fdf1f1;
+      border: 1px solid #f0c8c8;
+      color: var(--danger);
+    }
+
+    .alert-success {
+      background: #f0faf5;
+      border: 1px solid #b8ddc9;
+      color: var(--success);
+    }
+
+    .alert-icon { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; }
+    .error-list { list-style: none; }
+    .error-list li + li { margin-top: 0.25rem; }
+
+    /* ── Form row (two fields side by side) ───────── */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    /* ── Form fields ────────────────────────────── */
+    .field { margin-bottom: 1.1rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.02em;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-faint);
+      pointer-events: none;
+      display: flex; align-items: center;
+    }
+
+    .field input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px 0 40px;
+      border: 1.5px solid var(--paper-3);
+      border-radius: var(--radius);
+      background: #fff;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #c17f3a18;
+    }
+
+    .field input::placeholder { color: var(--ink-faint); }
+    .field input.is-error     { border-color: var(--danger); }
+
+    .field-hint {
+      margin-top: 0.3rem;
+      font-size: 0.75rem;
+      color: var(--ink-faint);
+      line-height: 1.4;
+    }
+
+    /* ── Password strength ────────────────────────── */
+    .pw-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink-faint);
+      padding: 4px;
+      display: flex; align-items: center;
+      transition: color 0.15s;
+    }
+
+    .pw-toggle:hover { color: var(--ink-muted); }
+
+    .strength-bar {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .strength-segment {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--paper-3);
+      transition: background 0.2s;
+    }
+
+    .strength-label {
+      font-size: 0.72rem;
+      margin-top: 4px;
+      color: var(--ink-faint);
+      transition: color 0.2s;
+    }
+
+    /* ── Terms ───────────────────────────────────── */
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .terms-row input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .terms-row label {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      line-height: 1.5;
+    }
+
+    .terms-row a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .terms-row a:hover { text-decoration: underline; }
+
+    /* ── Submit button ───────────────────────────── */
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary:hover  { background: var(--accent-dk); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-primary svg { transition: transform 0.15s; }
+    .btn-primary:hover svg { transform: translateX(3px); }
+
+    /* ── Footer ─────────────────────────────────── */
+    .form-footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .form-footer a {
+      color: var(--accent);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .form-footer a:hover { color: var(--accent-dk); text-decoration: underline; }
+
+    /* ── Responsive ──────────────────────────────── */
+    @media (max-width: 768px) {
+      body { grid-template-columns: 1fr; }
+      .panel-left { display: none; }
+      .panel-right { padding: 2.5rem 1.75rem; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left decorative panel -->
+  <aside class="panel-left">
+    <a href="/" class="brand">
+      <div class="brand-mark">M</div>
+      <span class="brand-name">MyBlog</span>
+    </a>
+
+    <ul class="features">
+      <li class="feature-item">
+        <div class="feature-icon">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <path d="M3 4h10M3 8h7M3 12h5"/>
+          </svg>
+        </div>
+        <div class="feature-text">
+          <h3>Write and publish</h3>
+          <p>Full Markdown editor with live preview, tags, and cover images.</p>
+        </div>
+      </li>
+      <li class="feature-item">
+        <div class="feature-icon">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <circle cx="8" cy="8" r="6.5"/>
+            <path d="M8 4.5v3.5l2.5 1.5"/>
+          </svg>
+        </div>
+        <div class="feature-text">
+          <h3>Draft when you're ready</h3>
+          <p>Save privately as drafts, publish on your schedule.</p>
+        </div>
+      </li>
+      <li class="feature-item">
+        <div class="feature-icon">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <path d="M2 12.5C2 11 3.5 9.5 6 9.5s2.5.5 2.5.5M9.5 10.5l3 3M9.5 13.5l3-3"/>
+            <circle cx="6" cy="5.5" r="3"/>
+          </svg>
+        </div>
+        <div class="feature-text">
+          <h3>Build your readership</h3>
+          <p>Threaded comments, view counts, and full-text search.</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="panel-left-footer">
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-num">10+</div>
+          <div class="stat-label">Articles published</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Active writers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">Free</div>
+          <div class="stat-label">Always</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right form panel -->
+  <main class="panel-right">
+    <div style="max-width: 400px; width: 100%; margin: 0 auto;">
+
+      <header class="form-header">
+        <p class="form-eyebrow">Get started</p>
+        <h1 class="form-title">Create your<br>free account</h1>
+      </header>
+
+      <% const fd = typeof formData !== 'undefined' ? formData : {} %>
+
+      <% if (flash.error) { %>
+        <div class="alert alert-error" role="alert">
+          <svg class="alert-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="7"/>
+            <path d="M8 5v3.5M8 11h.01"/>
+          </svg>
+          <span><%= flash.error %></span>
+        </div>
+      <% } %>
+
+      <% if (errors.length) { %>
+        <div class="alert alert-error flex flex-col" role="alert">
+          <div class="flex justify-between items-center gap-2">
+<svg class="alert-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="7"/>
+            <path d="M8 5v3.5M8 11h.01"/>
+          </svg>
+
+            <h4 class="text-sm font-bold">Validation Errors</h4>
+          </div>
+          
+          <ul class="error-list">
+            <% errors.forEach(e => { %><li><%= e.msg %></li><% }) %>
+          </ul>
+        </div>
+      <% } %>
+      <!-- Register form -->
+      <form method="POST" action="/auth/register" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <!-- Name + Username side by side -->
+        <div class="field-row">
+          <div class="field">
+            <label for="username">Username</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="8" cy="5.5" r="3"/>
+                  <path d="M2 13.5c0-3 2.5-5 6-5s6 2 6 5" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                autocomplete="username"
+                placeholder="yourname"
+                maxlength="50"
+                value="<%= fd.username || '' %>"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="1.5" y="3.5" width="13" height="10" rx="2"/>
+                  <path d="M1.5 6l5.8 3.5a1.5 1.5 0 001.4 0L14.5 6" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                value="<%= fd.email || '' %>"
+                required
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="7" width="10" height="7.5" rx="1.5"/>
+                <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke-linecap="round"/>
+                <circle cx="8" cy="10.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="new-password"
+              placeholder="Min. 8 characters"
+              required
+            >
+            <button type="button" id="pw_toggle" class="pw-toggle" aria-label="Toggle password visibility">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/>
+                <circle cx="8" cy="8" r="2"/>
+              </svg>
+            </button>
+          </div>
+          <!-- Strength bar -->
+          <div class="strength-bar">
+            <div class="strength-segment" id="s1"></div>
+            <div class="strength-segment" id="s2"></div>
+            <div class="strength-segment" id="s3"></div>
+            <div class="strength-segment" id="s4"></div>
+          </div>
+          <p class="strength-label" id="strength-label">Minimum 8 characters, one uppercase, one number</p>
+        </div>
+
+        <!-- Confirm password -->
+        <div class="field">
+          <label for="confirm_password">Confirm password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M5.5 8.5l2 2 3-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="3" y="7" width="10" height="7.5" rx="1.5"/>
+                <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input
+              type="password"
+              id="confirm_password"
+              name="confirm_password"
+              autocomplete="new-password"
+              placeholder="Repeat your password"
+              required
+            >
+          </div>
+          <p class="field-hint" id="match-hint"></p>
+        </div>
+
+        <!-- Terms -->
+        <div class="terms-row">
+          <input type="checkbox" id="terms" name="terms" value="1" required>
+          <label for="terms">
+            I agree to the <a href="/terms">Terms of Service</a> and
+            <a href="/privacy">Privacy Policy</a>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          Create account
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="form-footer" style="margin-top: 1.5rem;">
+        Already have an account? <a href="/auth/login">Sign in</a>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function togglePw(id, btn) {
+      const input = document.getElementById(id);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.innerHTML = isHidden
+        ? `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+             <path d="M2 2l12 12M6.5 6.6A2 2 0 0110 9.5M4.2 4.3C2.6 5.4 1 8 1 8s2.5 5 7 5a7 7 0 003.8-1.2M6 3.1A7 7 0 0115 8s-.8 1.7-2.2 3"/>
+           </svg>`
+        : `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+             <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/>
+             <circle cx="8" cy="8" r="2"/>
+           </svg>`;
+    }
+
+    const btnPwToggle = document.getElementById('pw_toggle');
+
+    btnPwToggle.addEventListener('click', function() {
+      togglePw('password', this)
+    })
+
+    const COLORS = {
+      weak:   '#e05050',
+      fair:   '#e09020',
+      good:   '#5a9e6e',
+      strong: '#2d7a4f',
+    };
+
+    function checkStrength(val) {
+      let score = 0;
+      if (val.length >= 8)          score++;
+      if (/[A-Z]/.test(val))        score++;
+      if (/[0-9]/.test(val))        score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const labels  = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+      const colors  = ['', COLORS.weak, COLORS.fair, COLORS.good, COLORS.strong];
+      const active  = colors[score] || '#e8e3d9';
+
+      for (let i = 1; i <= 4; i++) {
+        const seg = document.getElementById('s' + i);
+        seg.style.background = i <= score ? active : '#e8e3d9';
+      }
+
+      const lbl = document.getElementById('strength-label');
+      lbl.textContent = score > 0 ? labels[score] : 'Minimum 8 characters, one uppercase, one number';
+      lbl.style.color = score > 0 ? active : '#b0a898';
+    }
+
+    const pwInput = document.getElementById('password')
+    pwInput.addEventListener('input', function() {
+      const val = this.value;
+      checkStrength(val)
+    })
+
+    function checkMatch() {
+      const pw  = document.getElementById('password').value;
+      const cpw = document.getElementById('confirm_password').value;
+      const hint = document.getElementById('match-hint');
+      if (!cpw) { hint.textContent = ''; return; }
+      if (pw === cpw) {
+        hint.textContent = '✓ Passwords match';
+        hint.style.color = COLORS.strong;
+      } else {
+        hint.textContent = 'Passwords do not match';
+        hint.style.color = COLORS.weak;
+      }
+    }
+
+    const confirmPasswordInput = document.getElementById('confirm_password')
+    confirmPasswordInput.addEventListener('input', checkMatch)
+  </script>
+</body>
+</html>

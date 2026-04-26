@@ -1,0 +1,69 @@
+<!-- views/posts/show.ejs -->
+<article class="max-w-2xl mx-auto">
+
+  <!-- Cover image -->
+  <% if (post.cover_image) { %>
+    <img src="<%= post.cover_image %>" alt="<%= post.title %>"
+         class="w-full h-64 object-cover rounded-2xl mb-8">
+  <% } %>
+
+  <!-- Meta -->
+  <header class="mb-8">
+    <!-- Tags -->
+    <% if (post.tags?.length) { %>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <% post.tags.forEach(tag => { %>
+          <a href="/posts/search?q=<%= tag %>"
+             class="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+            #<%= tag %>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <h1 class="text-3xl font-bold leading-tight mb-3"><%= post.title %></h1>
+
+    <div class="flex items-center gap-3 text-sm text-gray-500">
+      <!-- Author avatar -->
+      <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center
+                  text-xs font-semibold text-gray-600 shrink-0">
+        <%= post.author_name.slice(0, 2).toUpperCase() %>
+      </div>
+      <span class="font-medium text-gray-700"><%= post.author_name %></span>
+      <span>·</span>
+      <time datetime="<%= post.published_at %>">
+        <%= new Date(post.published_at).toLocaleDateString('en-US', {
+              year: 'numeric', month: 'long', day: 'numeric'
+            }) %>
+      </time>
+      <span>·</span>
+      <span><%= post.view_count.toLocaleString() %> views</span>
+    </div>
+  </header>
+
+  <div class="prose">
+    <%- renderMarkdown(post.body) %>
+  </div>
+
+  <!-- Edit / Delete (owner or admin) -->
+  <% if (user && (user.id === post.user_id || user.role === 'admin')) { %>
+    <div class="flex gap-3 mt-10 pt-6 border-t border-gray-100">
+      <a href="/posts/<%= post.slug %>/edit"
+         class="text-sm px-4 py-2 rounded-lg border border-gray-200 hover:bg-gray-50">
+        Edit post
+      </a>
+      <form method="POST" action="/posts/<%= post.id %>/delete"
+            onsubmit="return confirm('Delete this post?')">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="text-sm px-4 py-2 rounded-lg border border-red-200
+                       text-red-600 hover:bg-red-50">
+          Delete
+        </button>
+      </form>
+    </div>
+  <% } %>
+
+  <!-- Comments -->
+  <%- include('../partials/comments', { postId: post.id, comments }) %>
+
+</article>

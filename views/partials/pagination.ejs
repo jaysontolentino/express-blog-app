@@ -1,0 +1,37 @@
+<% if (pagination.totalPages > 1) { %>
+<nav class="flex items-center justify-between mt-8 text-sm" aria-label="Pagination">
+  <span class="text-gray-500">
+    Showing <%= (pagination.page - 1) * pagination.perPage + 1 %>–
+    <%= Math.min(pagination.page * pagination.perPage, pagination.total) %>
+    of <%= pagination.total %> posts
+  </span>
+
+  <div class="flex gap-1">
+    <% if (pagination.hasPrev) { %>
+      <a href="?page=<%= pagination.prevPage %>"
+         class="px-3 py-1.5 rounded border border-gray-200 hover:bg-gray-100">← Prev</a>
+    <% } %>
+
+    <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+      <% if (
+        i === 1 || i === pagination.totalPages ||
+        (i >= pagination.page - 1 && i <= pagination.page + 1)
+      ) { %>
+        <a href="?page=<%= i %>"
+           class="px-3 py-1.5 rounded border <%= i === pagination.page
+             ? 'bg-gray-900 text-white border-gray-900'
+             : 'border-gray-200 hover:bg-gray-100' %>">
+          <%= i %>
+        </a>
+      <% } else if (i === pagination.page - 2 || i === pagination.page + 2) { %>
+        <span class="px-2 py-1.5 text-gray-400">…</span>
+      <% } %>
+    <% } %>
+
+    <% if (pagination.hasNext) { %>
+      <a href="?page=<%= pagination.nextPage %>"
+         class="px-3 py-1.5 rounded border border-gray-200 hover:bg-gray-100">Next →</a>
+    <% } %>
+  </div>
+</nav>
+<% } %>

@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@layer components {
+  .prose {
+    @apply text-gray-800 leading-relaxed;
+  }
+  .prose h1 {
+    @apply text-2xl font-bold mt-8 mb-4 text-gray-900;
+  }
+  .prose h2 {
+    @apply text-xl  font-bold mt-8 mb-3 text-gray-900;
+  }
+  .prose h3 {
+    @apply text-lg  font-semibold mt-6 mb-2 text-gray-900;
+  }
+  .prose p {
+    @apply mb-4;
+  }
+  .prose a {
+    @apply text-blue-600 underline hover:text-blue-800;
+  }
+  .prose strong {
+    @apply font-semibold text-gray-900;
+  }
+  .prose em {
+    @apply italic;
+  }
+  .prose ul {
+    @apply list-disc   list-outside ml-6 mb-4 space-y-1;
+  }
+  .prose ol {
+    @apply list-decimal list-outside ml-6 mb-4 space-y-1;
+  }
+  .prose li {
+    @apply text-gray-700;
+  }
+  .prose blockquote {
+    @apply border-l-4 border-gray-200 pl-4 italic text-gray-500 my-6;
+  }
+  .prose pre {
+    @apply bg-gray-900 text-gray-100 rounded-xl p-4 overflow-x-auto mb-4 text-sm;
+  }
+  .prose code {
+    @apply bg-gray-100 text-gray-800 rounded px-1.5 py-0.5 text-sm font-mono;
+  }
+  .prose pre code {
+    @apply bg-transparent text-gray-100 p-0; /* reset inside pre */
+  }
+  .prose hr {
+    @apply border-gray-200 my-8;
+  }
+  .prose img {
+    @apply rounded-xl my-6 max-w-full;
+  }
+  .prose table {
+    @apply w-full text-sm border-collapse mb-4;
+  }
+  .prose th {
+    @apply text-left font-semibold bg-gray-50 px-3 py-2 border border-gray-200;
+  }
+  .prose td {
+    @apply px-3 py-2 border border-gray-200;
+  }
+}

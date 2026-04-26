@@ -1,0 +1,85 @@
+<!-- Recursive macro: renders a list of comments + their replies -->
+
+<% function renderComments(list, depth) { %>
+  <% list.forEach(comment => { %>
+    <div class="<%= depth > 0 ? 'ml-8 border-l-2 border-gray-100 pl-4' : '' %> mt-4" id="comment-<%= comment.id %>">
+      <div class="flex items-start gap-3">
+        <!-- Avatar -->
+        <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold shrink-0">
+          <%= comment.username.slice(0,2).toUpperCase() %>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span class="font-medium text-sm"><%= comment.username %></span>
+            <span class="text-xs text-gray-400">
+              <%= new Date(comment.created_at).toLocaleString() %>
+            </span>
+          </div>
+          <p class="text-sm text-gray-700 mt-1 whitespace-pre-wrap"><%= comment.body %></p>
+
+          <!-- Actions -->
+          <div class="flex gap-3 mt-1 text-xs text-gray-400">
+            <% if (user) { %>
+              <button onclick="showReplyBox('<%= comment.id %>')" class="hover:text-gray-700">Reply</button>
+            <% } %>
+            <% if (user && (user.id === comment.user_id || user.role === 'admin')) { %>
+              <form method="POST" action="/comments/<%= comment.id %>/delete"
+                    onsubmit="return confirm('Delete this comment?')" class="inline">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="hover:text-red-500">Delete</button>
+              </form>
+            <% } %>
+          </div>
+
+          <!-- Inline reply box (hidden by default) -->
+          <% if (user) { %>
+          <div id="reply-box-<%= comment.id %>" class="hidden mt-3">
+            <form method="POST" action="/comments/<%= postId %>" class="space-y-2">
+              <input type="hidden" name="_csrf"      value="<%= csrfToken %>">
+              <input type="hidden" name="parent_id"  value="<%= comment.id %>">
+              <textarea name="body" rows="2" placeholder="Write a reply…" required
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none"></textarea>
+              <div class="flex gap-2">
+                <button class="bg-gray-900 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-gray-700">Post reply</button>
+                <button type="button" onclick="hideReplyBox('<%= comment.id %>')"
+                        class="text-xs text-gray-400 hover:text-gray-700">Cancel</button>
+              </div>
+            </form>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Recursive replies -->
+      <% if (comment.replies && comment.replies.length && depth < 3) { %>
+        <%- renderComments(comment.replies, depth + 1) %>
+      <% } %>
+    </div>
+  <% }) %>
+<% } %>
+
+<!-- Comment list -->
+<section class="mt-12">
+  <h2 class="font-semibold text-lg mb-4"><%= comments.length %> Comment<%= comments.length !== 1 ? 's' : '' %></h2>
+
+  <!-- Post a top-level comment -->
+  <% if (user) { %>
+  <form method="POST" action="/comments/<%= postId %>" class="space-y-3 mb-8">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <textarea name="body" rows="3" placeholder="Leave a comment…" required maxlength="2000"
+              class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none"></textarea>
+    <button class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700">Post comment</button>
+  </form>
+  <% } else { %>
+    <p class="text-sm text-gray-500 mb-8">
+      <a href="/auth/login" class="underline">Sign in</a> to leave a comment.
+    </p>
+  <% } %>
+
+  <%- renderComments(comments, 0) %>
+</section>
+
+<script>
+function showReplyBox(id) { document.getElementById('reply-box-' + id)?.classList.remove('hidden'); }
+function hideReplyBox(id) { document.getElementById('reply-box-' + id)?.classList.add('hidden');    }
+</script>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in · MyBlog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #1a1611;
+      --ink-muted: #6b6459;
+      --ink-faint: #b0a898;
+      --paper:     #faf8f5;
+      --paper-2:   #f3f0ea;
+      --paper-3:   #e8e3d9;
+      --accent:    #c17f3a;
+      --accent-dk: #9c6228;
+      --danger:    #b83232;
+      --success:   #2d7a4f;
+      --serif:     'Lora', Georgia, serif;
+      --sans:      'DM Sans', system-ui, sans-serif;
+      --radius:    10px;
+      --radius-lg: 18px;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── Left panel ─────────────────────────────── */
+    .panel-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 3rem;
+      background: var(--ink);
+      color: var(--paper);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 360px; height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #c17f3a22 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .panel-left::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #c17f3a18 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      z-index: 1;
+    }
+
+    .brand-mark {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 16px;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--paper);
+    }
+
+    .panel-left-body {
+      z-index: 1;
+    }
+
+    .panel-tagline {
+      font-family: var(--serif);
+      font-size: 2.4rem;
+      line-height: 1.25;
+      font-weight: 400;
+      color: var(--paper);
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-tagline em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .panel-sub {
+      font-size: 0.9rem;
+      color: #a09888;
+      line-height: 1.65;
+      max-width: 320px;
+    }
+
+    .panel-quote {
+      z-index: 1;
+      border-left: 2px solid var(--accent);
+      padding-left: 1rem;
+    }
+
+    .panel-quote p {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 0.9rem;
+      color: #a09888;
+      line-height: 1.6;
+    }
+
+    .panel-quote cite {
+      display: block;
+      margin-top: 0.4rem;
+      font-style: normal;
+      font-size: 0.78rem;
+      color: #6b6459;
+    }
+
+    /* ── Right panel ────────────────────────────── */
+    .panel-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3rem 3.5rem;
+      background: var(--paper);
+    }
+
+    .form-header {
+      margin-bottom: 2.25rem;
+    }
+
+    .form-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+
+    .form-title {
+      font-family: var(--serif);
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    /* ── Alerts ─────────────────────────────────── */
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .alert-error {
+      background: #fdf1f1;
+      border: 1px solid #f0c8c8;
+      color: var(--danger);
+    }
+
+    .alert-success {
+      background: #f0faf5;
+      border: 1px solid #b8ddc9;
+      color: var(--success);
+    }
+
+    .alert-icon {
+      flex-shrink: 0;
+      width: 16px; height: 16px;
+      margin-top: 1px;
+    }
+
+    .error-list {
+      list-style: none;
+    }
+
+    .error-list li + li { margin-top: 0.25rem; }
+
+    /* ── Form fields ────────────────────────────── */
+    .field { margin-bottom: 1.25rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-faint);
+      pointer-events: none;
+      display: flex; align-items: center;
+    }
+
+    .field input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px 0 40px;
+      border: 1.5px solid var(--paper-3);
+      border-radius: var(--radius);
+      background: #fff;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #c17f3a18;
+    }
+
+    .field input::placeholder { color: var(--ink-faint); }
+
+    .field input.is-error { border-color: var(--danger); }
+
+    /* ── Password toggle ────────────────────────── */
+    .pw-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink-faint);
+      padding: 4px;
+      display: flex; align-items: center;
+      transition: color 0.15s;
+    }
+
+    .pw-toggle:hover { color: var(--ink-muted); }
+
+    /* ── Options row ─────────────────────────────── */
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .forgot-link {
+      font-size: 0.82rem;
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .forgot-link:hover { color: var(--accent-dk); text-decoration: underline; }
+
+    /* ── Submit button ───────────────────────────── */
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary:hover  { background: #2e2a24; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-primary svg { transition: transform 0.15s; }
+    .btn-primary:hover svg { transform: translateX(3px); }
+
+    /* ── Footer ─────────────────────────────────── */
+    .form-footer {
+      margin-top: 1.75rem;
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .form-footer a {
+      color: var(--accent);
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .form-footer a:hover { color: var(--accent-dk); text-decoration: underline; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+      color: var(--ink-faint);
+      font-size: 0.78rem;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--paper-3);
+    }
+
+    /* ── Responsive ──────────────────────────────── */
+    @media (max-width: 768px) {
+      body { grid-template-columns: 1fr; }
+      .panel-left { display: none; }
+      .panel-right { padding: 2.5rem 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left decorative panel -->
+  <aside class="panel-left">
+    <a href="/" class="brand">
+      <div class="brand-mark">M</div>
+      <span class="brand-name">MyBlog</span>
+    </a>
+
+    <div class="panel-left-body">
+      <h2 class="panel-tagline">
+        Ideas worth<br><em>reading.</em>
+      </h2>
+      <p class="panel-sub">
+        A quiet place for long-form writing, thoughtful tutorials,
+        and ideas that take more than a tweet to explain.
+      </p>
+    </div>
+
+    <blockquote class="panel-quote">
+      <p>"Writing is thinking. To write well is to think clearly."</p>
+      <cite>— David McCullough</cite>
+    </blockquote>
+  </aside>
+
+  <!-- Right form panel -->
+  <main class="panel-right">
+    <div style="max-width: 380px; width: 100%; margin: 0 auto;">
+
+      <header class="form-header">
+        <p class="form-eyebrow">Welcome back</p>
+        <h1 class="form-title">Sign in to<br>your account</h1>
+      </header>
+
+      <% if (flash.error) { %>
+        <div class="alert alert-error" role="alert">
+          <svg class="alert-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="7"/>
+            <path d="M8 5v3.5M8 11h.01"/>
+          </svg>
+          <span><%= flash.error %></span>
+        </div>
+      <% } %>
+
+      <% if (flash.success) { %>
+        <div class="alert alert-success" role="alert">
+          <svg class="alert-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="7"/>
+            <path d="M5.5 8.5l2 2 3-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span><%= flash.success %></span>
+        </div>
+      <% } %>
+
+      <% if (errors.length) { %>
+        <div class="alert alert-error" role="alert">
+          <svg class="alert-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="7"/>
+            <path d="M8 5v3.5M8 11h.01"/>
+          </svg>
+          <ul class="error-list">
+            <% errors.forEach(e => { %><li><%= e.msg %></li><% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <!-- Login form -->
+      <form method="POST" action="/auth/login" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="1.5" y="3.5" width="13" height="10" rx="2"/>
+                <path d="M1.5 6l5.8 3.5a1.5 1.5 0 001.4 0L14.5 6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              value="<%= typeof formData !== 'undefined' ? formData.email : '' %>"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="7" width="10" height="7.5" rx="1.5"/>
+                <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke-linecap="round"/>
+                <circle cx="8" cy="10.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+            >
+            <button type="button" class="pw-toggle" onclick="togglePw('password', this)" aria-label="Toggle password visibility">
+              <svg id="pw-eye" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/>
+                <circle cx="8" cy="8" r="2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Options row -->
+        <div class="options-row">
+          <label class="check-label">
+            <input type="checkbox" name="remember" value="1"> Remember me
+          </label>
+          <a href="/auth/forgot-password" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          Sign in
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <div class="form-footer">
+        Don't have an account?
+        <a href="/auth/register">Create one free</a>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function togglePw(id, btn) {
+      const input = document.getElementById(id);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.innerHTML = isHidden
+        ? `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+             <path d="M2 2l12 12M6.5 6.6A2 2 0 0110 9.5M4.2 4.3C2.6 5.4 1 8 1 8s2.5 5 7 5a7 7 0 003.8-1.2M6 3.1A7 7 0 0115 8s-.8 1.7-2.2 3"/>
+           </svg>`
+        : `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+             <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/>
+             <circle cx="8" cy="8" r="2"/>
+           </svg>`;
+    }
+  </script>
+</body>
+</html>

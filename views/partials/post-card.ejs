@@ -1,0 +1,61 @@
+<article class="group bg-white rounded-2xl border border-gray-100
+                shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden">
+
+  <!-- Cover image -->
+  <% if (post.cover_image) { %>
+    <a href="/posts/<%= post.slug %>">
+      <img src="<%= post.cover_image %>" alt="<%= post.title %>"
+           class="w-full h-44 object-cover group-hover:opacity-95 transition-opacity">
+    </a>
+  <% } %>
+
+  <div class="p-5">
+
+    <!-- Tags -->
+    <% const tags = Array.isArray(post.tags) ? post.tags
+                  : (post.tags ? JSON.parse(post.tags) : []) %>
+    <% if (tags.length) { %>
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        <% tags.slice(0, 3).forEach(tag => { %>
+          <a href="/posts/search?q=<%= tag %>"
+             class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500
+                    hover:bg-gray-200 transition-colors">
+            #<%= tag %>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <!-- Title -->
+    <h2 class="font-semibold text-gray-900 leading-snug mb-2 line-clamp-2">
+      <a href="/posts/<%= post.slug %>"
+         class="hover:text-gray-600 transition-colors">
+        <%= post.title %>
+      </a>
+    </h2>
+
+    <!-- Excerpt -->
+    <% if (post.excerpt) { %>
+      <p class="text-sm text-gray-500 line-clamp-2 mb-4"><%= post.excerpt %></p>
+    <% } %>
+
+    <!-- Footer -->
+    <div class="flex items-center justify-between pt-3 border-t border-gray-50">
+      <div class="flex items-center gap-2">
+        <!-- Avatar -->
+        <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center
+                    text-xs font-semibold text-gray-500 shrink-0">
+          <%= post.author_name.slice(0, 2).toUpperCase() %>
+        </div>
+        <span class="text-xs text-gray-500"><%= post.author_name %></span>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-gray-400">
+        <span><%= new Date(post.published_at).toLocaleDateString('en-US', {
+          month: 'short', day: 'numeric', year: 'numeric'
+        }) %></span>
+        <span><%= post.view_count.toLocaleString() %> views</span>
+      </div>
+    </div>
+
+  </div>
+</article>

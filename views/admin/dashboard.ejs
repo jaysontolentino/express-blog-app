@@ -1,0 +1,77 @@
+<div class="space-y-8">
+  <h1 class="text-2xl font-bold">Dashboard</h1>
+
+  <!-- Stats grid -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <% const statCards = [
+      { label: 'Total posts',    value: stats.totalPosts    },
+      { label: 'Published',      value: stats.totalPosts - stats.drafts },
+      { label: 'Drafts',         value: stats.drafts        },
+      { label: 'Users',          value: stats.totalUsers    },
+      { label: 'Total views',    value: stats.totalViews    },
+    ] %>
+    <% statCards.forEach(s => { %>
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+        <p class="text-xs text-gray-400 uppercase tracking-wide"><%= s.label %></p>
+        <p class="text-2xl font-bold mt-1"><%= s.value.toLocaleString() %></p>
+      </div>
+    <% }) %>
+  </div>
+
+  <!-- Posts table -->
+  <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+    <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+      <h2 class="font-semibold">All Posts</h2>
+      <a href="/posts/create" class="text-sm bg-gray-900 text-white px-3 py-1.5 rounded-lg hover:bg-gray-700">+ New post</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">Title</th>
+            <th class="px-4 py-2 text-left">Author</th>
+            <th class="px-4 py-2 text-left">Status</th>
+            <th class="px-4 py-2 text-right">Views</th>
+            <th class="px-4 py-2 text-left">Created</th>
+            <th class="px-4 py-2"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <% posts.forEach(post => { %>
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-2 font-medium max-w-xs truncate">
+              <a href="/posts/<%= post.slug %>" class="hover:underline"><%= post.title %></a>
+            </td>
+            <td class="px-4 py-2 text-gray-500"><%= post.author_name %></td>
+            <td class="px-4 py-2">
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium
+                <%= post.status === 'published' ? 'bg-green-50 text-green-700'
+                  : post.status === 'draft'     ? 'bg-yellow-50 text-yellow-700'
+                  : 'bg-gray-100 text-gray-500' %>">
+                <%= post.status %>
+              </span>
+            </td>
+            <td class="px-4 py-2 text-right text-gray-500"><%= post.view_count.toLocaleString() %></td>
+            <td class="px-4 py-2 text-gray-400 text-xs">
+              <%= new Date(post.created_at).toLocaleDateString() %>
+            </td>
+            <td class="px-4 py-2 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <a href="/posts/<%= post.slug %>/edit" class="text-gray-400 hover:text-gray-700 text-xs">Edit</a>
+                <form method="POST" action="/admin/posts/<%= post.id %>/delete"
+                      onsubmit="return confirm('Delete «<%= post.title %>»?')" class="inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="text-red-400 hover:text-red-600 text-xs">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 border-t border-gray-100">
+      <%- include('../partials/pagination', { pagination }) %>
+    </div>
+  </div>
+</div>
